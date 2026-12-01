@@ -33,6 +33,12 @@ export class AgroPredictClient {
   fetchModelMetrics() {
     return this._request("/models/metrics");
   }
+
+  fetchDataset({ page = 1, limit = 6, crop = "" } = {}) {
+    const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+    if (crop) params.set("crop", crop);
+    return this._request(`/dataset?${params.toString()}`);
+  }
 }
 
 export const apiClient = new AgroPredictClient();

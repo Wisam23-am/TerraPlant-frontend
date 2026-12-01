@@ -35,7 +35,18 @@ const TABS = [
 const estimator = new FeatureEstimator(CLIMATE_QUESTIONS, PH_QUESTIONS, NPK_QUESTIONS);
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("simulator");
+  const getInitialTab = () => {
+    const hash = window.location.hash.replace("#", "");
+    const validTabs = [...TABS.map((t) => t.id), "docs"];
+    return validTabs.includes(hash) ? hash : "dashboard";
+  };
+
+  const [activeTab, setActiveTab] = useState(getInitialTab);
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    window.location.hash = tabId;
+  };
   const [simStep, setSimStep] = useState(1);
   const [backendOnline, setBackendOnline] = useState(false);
   const [prediction, setPrediction] = useState(null);
@@ -75,7 +86,7 @@ export default function App() {
       const res = await apiClient.predictCrop(estimatedFeatures);
       setPrediction(res);
       setSimStep(4);
-      setActiveTab("simulator");
+      handleTabChange("simulator");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -141,7 +152,7 @@ export default function App() {
                 <button
                   key={tab.id}
                   className={`nav-item ${activeTab === tab.id ? "active" : ""}`}
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => handleTabChange(tab.id)}
                 >
                   <Icon size={17} />
                   <span>{tab.label}</span>
@@ -152,7 +163,7 @@ export default function App() {
           <div className="nav-footer">
             <button
               className={`nav-item ${activeTab === "docs" ? "active" : ""}`}
-              onClick={() => setActiveTab("docs")}
+              onClick={() => handleTabChange("docs")}
             >
               <BookOpen size={17} />
               <span>Dokumentasi Model</span>
@@ -186,7 +197,7 @@ export default function App() {
               onReset={handleReset}
             />
           )}
-          {activeTab === "importance" && <ImportancePage estimatedFeatures={estimatedFeatures} />}
+          {activeTab === "importance" && <ImportancePage estimatedFeatures={estimatedFeatures} metrics={metrics} />}
           {activeTab === "eda" && <DatasetPage metrics={metrics} />}
           {activeTab === "metrics" && <MetricsPage metrics={metrics} />}
           {activeTab === "docs" && (

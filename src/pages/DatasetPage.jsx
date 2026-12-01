@@ -1,24 +1,59 @@
-const SAMPLE_ROWS = [
-  { id: "#AGR-001", n: 90, p: 42, k: 43, t: 20.87, h: 82.0, ph: 6.5, r: 202.93, crop: "Rice (Padi)" },
-  { id: "#AGR-002", n: 71, p: 54, k: 16, t: 22.61, h: 63.69, ph: 5.74, r: 87.75, crop: "Maize (Jagung)" },
-  { id: "#AGR-003", n: 40, p: 72, k: 77, t: 17.02, h: 16.98, ph: 7.48, r: 88.55, crop: "Chickpea" },
-  { id: "#AGR-004", n: 22, p: 67, k: 19, t: 24.28, h: 21.9, ph: 5.82, r: 142.11, crop: "Kidneybeans" },
-  { id: "#AGR-005", n: 20, p: 60, k: 20, t: 27.74, h: 48.49, ph: 5.73, r: 149.17, crop: "Pigeonpeas" },
-  { id: "#AGR-006", n: 100, p: 30, k: 30, t: 26.54, h: 58.07, ph: 6.78, r: 158.44, crop: "Coffee (Kopi)" },
-];
+import { useEffect, useState } from "react";
+import { apiClient } from "../services/AgroPredictClient";
 
 export default function DatasetPage({ metrics }) {
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
+  const [cropFilter, setCropFilter] = useState("");
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setLoading(true);
+    setError("");
+    apiClient
+      .fetchDataset({ page, limit, crop: cropFilter })
+      .then((res) => setData(res))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [page, limit, cropFilter]);
+
+  const rows = data?.rows ?? [];
+  const totalPages = data?.total_pages ?? 1;
+  const total = data?.total ?? metrics?.n_samples ?? 0;
+  const crops = data?.crops ?? [];
+
   return (
     <div className="card">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 12 }}>
         <div>
-          <h3 style={{ fontSize: 18 }}>Katalog Dataset & Mini Exploratory Data Analysis (EDA)</h3>
+          <h3 style={{ fontSize: 18 }}>Katalog Dataset &amp; Mini Exploratory Data Analysis (EDA)</h3>
           <p style={{ fontSize: 12, color: "#475569" }}>
-            Pratinjau observasi empiris dari {metrics?.n_samples ?? "2,200"} data sampel rekomendasi komoditas agrikultur.
+            Pratinjau observasi empiris dari {total.toLocaleString("id-ID")} data sampel rekomendasi komoditas agrikultur.
           </p>
         </div>
-        <span className="badge">Semua Komoditas (22 Kelas)</span>
+        <select
+          value={cropFilter}
+          onChange={(e) => {
+            setCropFilter(e.target.value);
+            setPage(1);
+          }}
+          style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid #becabc", fontSize: 12 }}
+        >
+          <option value="">Semua Komoditas ({crops.length || 22} Kelas)</option>
+          {crops.map((c) => (
+            <option key={c} value={c}>{c}</option>
+          ))}
+        </select>
       </div>
+
+      {error && (
+        <div className="banner banner-error" style={{ marginBottom: 12 }}>
+          <span>{error}</span>
+        </div>
+      )}
+
       <div style={{ overflowX: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
@@ -35,21 +70,71 @@ export default function DatasetPage({ metrics }) {
             </tr>
           </thead>
           <tbody>
-            {SAMPLE_ROWS.map((row) => (
-              <tr key={row.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
-                <td style={{ padding: 8, color: "#64748b" }}>{row.id}</td>
-                <td style={{ padding: 8 }}>{row.n}</td>
-                <td style={{ padding: 8 }}>{row.p}</td>
-                <td style={{ padding: 8 }}>{row.k}</td>
-                <td style={{ padding: 8 }}>{row.t}</td>
-                <td style={{ padding: 8 }}>{row.h}</td>
-                <td style={{ padding: 8 }}>{row.ph}</td>
-                <td style={{ padding: 8 }}>{row.r}</td>
-                <td style={{ padding: 8, fontWeight: 600, color: "#00652c" }}>{row.crop}</td>
+            {loading ? (
+              <tr>
+                <td colSpan={9} style={{ padding: 16, textAlign: "center", color: "#64748b" }}>
+                  Memuat data dari backend...
+                </td>
               </tr>
-            ))}
+            ) : rows.length === 0 ? (
+              <tr>
+                <td colSpan={9} style={{ padding: 16, textAlign: "center", color: "#64748b" }}>
+                  Tidak ada data untuk ditampilkan.
+                </td>
+              </tr>
+            ) : (
+              rows.map((row) => (
+                <tr key={row.id} style={{ borderBottom: "1px solid #e2e8f0" }}>
+                  <td style={{ padding: 8, color: "#64748b" }}>{row.id}</td>
+                  <td style={{ padding: 8 }}>{row.N}</td>
+                  <td style={{ padding: 8 }}>{row.P}</td>
+                  <td style={{ padding: 8 }}>{row.K}</td>
+                  <td style={{ padding: 8 }}>{row.temperature}</td>
+                  <td style={{ padding: 8 }}>{row.humidity}</td>
+                  <td style={{ padding: 8 }}>{row.ph}</td>
+                  <td style={{ padding: 8 }}>{row.rainfall}</td>
+                  <td style={{ padding: 8, fontWeight: 600, color: "#00652c" }}>{row.label}</td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
+      </div>
+
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginTop: 12, fontSize: 12, color: "#475569" }}>
+        <span>Menampilkan {rows.length} dari {total.toLocaleString("id-ID")} data rekaman</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span>Tampilkan</span>
+          <select
+            value={limit}
+            onChange={(e) => {
+              setLimit(Number(e.target.value));
+              setPage(1);
+            }}
+            style={{ padding: "6px 10px", borderRadius: 8, border: "1px solid #becabc", fontSize: 12 }}
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+            <option value={100}>100</option>
+            <option value={0}>Semua</option>
+          </select>
+          <button
+            className="btn btn-outline"
+            disabled={page <= 1 || loading}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            Sebelumnya
+          </button>
+          <strong>Hal {page} / {totalPages}</strong>
+          <button
+            className="btn btn-outline"
+            disabled={page >= totalPages || loading}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          >
+            Selanjutnya
+          </button>
+        </div>
       </div>
     </div>
   );
