@@ -62,7 +62,7 @@ export default function DashboardPage({ metrics, backendOnline }) {
             ● Proyek Mata Kuliah: Penerapan Machine Learning Pertanian Presisi
           </span>
           <h1 style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2, fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif" }}>
-            TerraPlan: Sistem Rekomendasi Tanaman Presisi
+            TerraPlant: Sistem Rekomendasi Tanaman Presisi
           </h1>
           <p style={{ fontSize: 13, color: "#475569", marginTop: 8 }}>
             Sistem Informasi &amp; Keputusan Pertanian Berbasis Supervised Machine Learning (K-NN, CART &amp; K-Means - 22 Kelas Tanaman)

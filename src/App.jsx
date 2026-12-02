@@ -118,7 +118,7 @@ export default function App() {
         <div className="brand-info">
           <div className="brand-icon"><Leaf size={20} /></div>
           <div>
-            <div className="brand-title">TerraPlan</div>
+            <div className="brand-title">TerraPlant</div>
             <div className="brand-subtitle">Smart Insights for Every Acre.</div>
           </div>
         </div>
@@ -170,7 +170,7 @@ export default function App() {
             </button>
             <div className="status-pill">
               <span className={`status-dot ${backendOnline ? "online" : ""}`} />
-              <span>Terra Plan v1.0 • {backendOnline ? "API Online" : "API Offline"}</span>
+              <span>TerraPlant v1.0 • {backendOnline ? "API Online" : "API Offline"}</span>
             </div>
           </div>
         </aside>
@@ -197,7 +197,13 @@ export default function App() {
               onReset={handleReset}
             />
           )}
-          {activeTab === "importance" && <ImportancePage estimatedFeatures={estimatedFeatures} metrics={metrics} />}
+          {activeTab === "importance" && (
+            <ImportancePage
+              estimatedFeatures={estimatedFeatures}
+              metrics={metrics}
+              prediction={prediction}
+            />
+          )}
           {activeTab === "eda" && <DatasetPage metrics={metrics} />}
           {activeTab === "metrics" && <MetricsPage metrics={metrics} />}
           {activeTab === "docs" && (

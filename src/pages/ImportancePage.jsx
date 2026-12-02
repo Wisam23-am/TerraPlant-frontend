@@ -19,24 +19,39 @@ function getPolygonPoints(values, cx, cy, radius) {
     .join(" ");
 }
 
-export default function ImportancePage({ estimatedFeatures, metrics }) {
+export default function ImportancePage({ estimatedFeatures, metrics, prediction }) {
   const ds = metrics?.dataset_summary;
   const backendImportances = metrics?.feature_importances;
+  const topCrop = prediction?.knn?.top_crop;
 
-  const rankings = backendImportances
-    ? backendImportances.map((item) => ({
-        name: item.feature,
-        pct: Math.round(item.importance * 1000) / 10,
-      }))
-    : [
-        { name: "rainfall", pct: 26 },
-        { name: "humidity", pct: 22 },
-        { name: "K", pct: 18 },
-        { name: "P", pct: 14 },
-        { name: "N", pct: 11 },
-        { name: "ph", pct: 5 },
-        { name: "temperature", pct: 4 },
-      ];
+  const baseImportances = backendImportances || [
+    { feature: "rainfall", importance: 0.354 },
+    { feature: "humidity", importance: 0.22 },
+    { feature: "K", importance: 0.18 },
+    { feature: "P", importance: 0.14 },
+    { feature: "N", importance: 0.11 },
+    { feature: "ph", importance: 0.05 },
+    { feature: "temperature", importance: 0.04 },
+  ];
+
+  // Hitung kontribusi dinamis berdasarkan input Simulator saat ini
+  const weighted = baseImportances.map((item) => {
+    const val = estimatedFeatures?.[item.feature];
+    const stats = ds?.[item.feature];
+    let factor = 1;
+    if (val !== undefined && stats && stats.max > stats.min) {
+      factor = 1 + Math.abs(val - stats.mean) / (stats.max - stats.min);
+    }
+    return { name: item.feature, raw: item.importance * factor };
+  });
+
+  const totalRaw = weighted.reduce((acc, w) => acc + w.raw, 0) || 1;
+  const rankings = weighted
+    .map((w) => ({
+      name: w.name,
+      pct: Math.round((w.raw / totalRaw) * 1000) / 10,
+    }))
+    .sort((a, b) => b.pct - a.pct);
 
   const cx = 140;
   const cy = 130;
@@ -54,7 +69,9 @@ export default function ImportancePage({ estimatedFeatures, metrics }) {
             Interpretasi model melalui Feature Importance dan profiling biokimia tanah.
           </p>
         </div>
-        <span style={{ fontSize: 12, color: "#64748b" }}>Gini Impurity Metric</span>
+        <span className="badge">
+          {topCrop ? `Hasil Simulator: ${topCrop}` : "Gini Impurity Metric"}
+        </span>
       </div>
       <div className="results-grid">
         <div className="card">
@@ -66,7 +83,7 @@ export default function ImportancePage({ estimatedFeatures, metrics }) {
                 <strong>{item.pct}%</strong>
               </div>
               <div style={{ height: 8, background: "#e2e8f0", borderRadius: 999, overflow: "hidden" }}>
-                <div style={{ width: `${Math.min(100, item.pct * 3)}%`, height: "100%", background: item.pct >= 10 ? "#15803d" : "#f59e0b" }} />
+                <div style={{ width: `${Math.min(100, item.pct)}%`, height: "100%", background: item.pct >= 10 ? "#15803d" : "#f59e0b" }} />
               </div>
             </div>
           ))}
@@ -79,7 +96,9 @@ export default function ImportancePage({ estimatedFeatures, metrics }) {
               <span style={{ fontSize: 11, color: "#64748b" }}>Polygon Radar EDA</span>
             </div>
             <p style={{ fontSize: 12, color: "#475569", marginBottom: 8 }}>
-              Perbandingan polygon sebaran nutrisi tanah sampel aktual terhadap baseline rata-rata komoditas target.
+              {topCrop
+                ? `Perbandingan input Simulator (rekomendasi: ${topCrop}) terhadap rata-rata dataset.`
+                : "Perbandingan polygon sebaran nutrisi tanah sampel aktual terhadap baseline rata-rata komoditas target."}
             </p>
           </div>
 

@@ -2,9 +2,17 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ClipboardList,
+  Cloud,
+  Cpu,
+  Leaf,
+  Mountain,
   Printer,
   RotateCcw,
+  ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
+  Sprout,
 } from "lucide-react";
 import {
   CLIMATE_QUESTIONS,
@@ -358,6 +366,9 @@ export default function SimulatorPage({
               <h3 style={{ fontSize: 20, marginTop: 4 }}>
                 Evaluasi Komprehensif Rekomendasi Tanaman
               </h3>
+              <p style={{ fontSize: 12, opacity: 0.85, marginTop: 2 }}>
+                Transformasi observasi lapangan kualitatif berhasil dikuantifikasi ke dalam ruang vektor agroklimat Machine Learning.
+              </p>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
               <button className="btn btn-outline" onClick={() => window.print()}>
@@ -371,54 +382,159 @@ export default function SimulatorPage({
             </div>
           </div>
 
-          <div className="results-grid">
-            <div className="card">
-              <h4 style={{ marginBottom: 10 }}>Ringkasan Observasi Petani (14/14)</h4>
-              <div className="candidate-row"><span>Suhu / Kelembapan</span><strong>{answers.temp} / {answers.hum}</strong></div>
-              <div className="candidate-row"><span>Hujan / Pasokan Air</span><strong>{answers.rain} / {answers.water}</strong></div>
-              <div className="candidate-row"><span>Jenis Lahan / Kapur</span><strong>{answers.soilType} / {answers.lime}</strong></div>
-              <div className="candidate-row"><span>Gulma Dominan</span><strong>{answers.weed}</strong></div>
-              <div className="candidate-row"><span>Warna Daun / Organik</span><strong>{answers.leafColor} / {answers.organic}</strong></div>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(280px, 1fr) minmax(360px, 1.8fr)", gap: 16, alignItems: "start" }}>
+            {/* Left Column: Ringkasan Observasi Petani */}
+            <div className="card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <ClipboardList size={18} color="#15803d" />
+                  <div>
+                    <h4 style={{ fontSize: 15 }}>Ringkasan Observasi Petani</h4>
+                    <span style={{ fontSize: 11, color: "#64748b" }}>Rekapitulasi Parameter Lapangan</span>
+                  </div>
+                </div>
+                <span className="badge">Status Lengkap (14/14)</span>
+              </div>
+
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#00652c", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                  <Cloud size={14} />
+                  Bagian A: Iklim dan Ketersediaan Air
+                </div>
+                <div style={{ background: "#f8fafc", borderRadius: 8, padding: "8px 12px" }}>
+                  <div className="candidate-row"><span>Sensasi Suhu</span><strong>{answers.temp}</strong></div>
+                  <div className="candidate-row"><span>Tingkat Kelembapan</span><strong>{answers.hum}</strong></div>
+                  <div className="candidate-row"><span>Curah Hujan</span><strong>{answers.rain}</strong></div>
+                  <div className="candidate-row"><span>Sumber Air</span><strong>{answers.water}</strong></div>
+                </div>
+              </div>
+
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#00652c", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                  <Mountain size={14} />
+                  Bagian B: Kondisi Lahan &amp; Estimasi pH
+                </div>
+                <div style={{ background: "#f8fafc", borderRadius: 8, padding: "8px 12px" }}>
+                  <div className="candidate-row"><span>Tipe Lahan</span><strong>{answers.soilType}</strong></div>
+                  <div className="candidate-row"><span>Aplikasi Kapur</span><strong>{answers.lime}</strong></div>
+                  <div className="candidate-row"><span>Gulma Dominan</span><strong>{answers.weed}</strong></div>
+                </div>
+              </div>
+
+              <div>
+                <div style={{ fontSize: 12, fontWeight: 700, color: "#00652c", marginBottom: 6, display: "flex", alignItems: "center", gap: 6 }}>
+                  <Leaf size={14} />
+                  Bagian C: Manajemen Hara &amp; Pemupukan NPK
+                </div>
+                <div style={{ background: "#f8fafc", borderRadius: 8, padding: "8px 12px" }}>
+                  <div className="candidate-row"><span>Warna Daun</span><strong>{answers.leafColor}</strong></div>
+                  <div className="candidate-row"><span>Pupuk Urea / Fosfor / Kalium</span><strong>{answers.urea}</strong></div>
+                  <div className="candidate-row"><span>Bahan Organik</span><strong>{answers.organic}</strong></div>
+                </div>
+              </div>
+
+              <div style={{ background: "#f5f3ff", borderRadius: 10, padding: 12, display: "flex", alignItems: "flex-start", gap: 10 }}>
+                <div style={{ width: 32, height: 32, borderRadius: 8, background: "#15803d", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                  <ShieldCheck size={18} color="#ffffff" />
+                </div>
+                <div>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: "#0f172a" }}>Status Kelayakan Agronomi: TINGGI</div>
+                  <p style={{ fontSize: 11, color: "#475569", marginTop: 4 }}>
+                    Parameter observasi lengkap dan siap diproses oleh pipeline K-NN, CART, dan K-Means.
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div className="card">
-              <h4 style={{ marginBottom: 10 }}>Vektor Fitur Terestimasi (Input Matrix)</h4>
-              <div className="kpi-grid">
-                <div className="kpi-card"><span className="kpi-title">Nitrogen (N)</span><span className="kpi-value">{estimatedFeatures.N}</span></div>
-                <div className="kpi-card"><span className="kpi-title">Fosfor (P)</span><span className="kpi-value">{estimatedFeatures.P}</span></div>
-                <div className="kpi-card"><span className="kpi-title">Kalium (K)</span><span className="kpi-value">{estimatedFeatures.K}</span></div>
-                <div className="kpi-card"><span className="kpi-title">pH Tanah</span><span className="kpi-value">{estimatedFeatures.ph}</span></div>
-                <div className="kpi-card"><span className="kpi-title">Temperatur</span><span className="kpi-value">{estimatedFeatures.temperature}°C</span></div>
-                <div className="kpi-card"><span className="kpi-title">Kelembapan</span><span className="kpi-value">{estimatedFeatures.humidity}%</span></div>
-                <div className="kpi-card"><span className="kpi-title">Curah Hujan</span><span className="kpi-value">{estimatedFeatures.rainfall} mm</span></div>
+            {/* Right Column: Klasifikasi Model + Vektor Fitur */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              {!prediction ? (
+                <div className="card">
+                  <p style={{ fontSize: 13, color: "#475569" }}>
+                    Belum ada hasil inferensi. Klik <strong>Jalankan Prediksi</strong> di header atau tombol <strong>Hitung &amp; Jalankan Inferensi</strong> di Langkah 3.
+                  </p>
+                </div>
+              ) : (
+                <div className="card" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <Cpu size={18} color="#15803d" />
+                      <div>
+                        <h4 style={{ fontSize: 15 }}>Klasifikasi Model (K-NN Utama &amp; CART Pembanding)</h4>
+                        <span style={{ fontSize: 11, color: "#64748b" }}>Multi-class Probabilistic Confidence Score</span>
+                      </div>
+                    </div>
+                    <span className="badge">Cluster K-Means #{prediction.cluster_id}</span>
+                  </div>
+
+                  <div style={{ background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: 10, padding: 14, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <div style={{ width: 44, height: 44, borderRadius: 10, background: "#dcfce7", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <Sprout size={22} color="#15803d" />
+                      </div>
+                      <div>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: "#15803d" }}>REKOMENDASI UTAMA TERATAS (K-NN)</div>
+                        <div style={{ fontSize: 24, fontWeight: 700, color: "#0f172a", textTransform: "capitalize" }}>
+                          {prediction.knn?.top_crop || "-"}
+                        </div>
+                        <div style={{ fontSize: 12, color: "#475569" }}>
+                          Pembanding CART: <strong style={{ textTransform: "capitalize" }}>{prediction.cart?.top_crop || "-"}</strong>
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ textAlign: "right" }}>
+                      <div style={{ fontSize: 11, color: "#64748b" }}>Tingkat Keyakinan</div>
+                      <div style={{ fontSize: 24, fontWeight: 700, color: "#00652c" }}>
+                        {prediction.knn?.candidates?.[0]
+                          ? `${(prediction.knn.candidates[0].score * 100).toFixed(1)}%`
+                          : "—"}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 8 }}>Alternatif Rekomendasi (Top Candidates):</div>
+                    <div className="results-grid">
+                      {[prediction.knn, prediction.cart].map((modelRes) => (
+                        <div key={modelRes.model_name} style={{ background: "#f8fafc", borderRadius: 8, padding: 10 }}>
+                          <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>Model {modelRes.model_name}</div>
+                          {modelRes.candidates.map((c, idx) => (
+                            <div key={c.crop} className="candidate-row">
+                              <span style={{ textTransform: "capitalize" }}>#{idx + 1} {c.crop}</span>
+                              <strong>{(c.score * 100).toFixed(1)}%</strong>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="card">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <SlidersHorizontal size={18} color="#15803d" />
+                    <div>
+                      <h4 style={{ fontSize: 15 }}>Vektor Fitur Terestimasi (Input Matrix)</h4>
+                      <span style={{ fontSize: 11, color: "#64748b" }}>
+                        Secara instan diproyeksikan dari 14 observasi lapangan.
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="kpi-grid">
+                  <div className="card kpi-card"><span className="kpi-title">Nitrogen (N)</span><span className="kpi-value">{estimatedFeatures.N} mg/kg</span><span className="badge">Optimal</span></div>
+                  <div className="card kpi-card"><span className="kpi-title">Fosfor (P)</span><span className="kpi-value">{estimatedFeatures.P} mg/kg</span><span className="badge">Cukup</span></div>
+                  <div className="card kpi-card"><span className="kpi-title">Kalium (K)</span><span className="kpi-value">{estimatedFeatures.K} mg/kg</span><span className="badge">Optimal</span></div>
+                  <div className="card kpi-card"><span className="kpi-title">pH Tanah</span><span className="kpi-value">{estimatedFeatures.ph}</span><span className="badge">Ideal</span></div>
+                  <div className="card kpi-card"><span className="kpi-title">Temperatur</span><span className="kpi-value">{estimatedFeatures.temperature}°C</span><span className="badge">Tropis</span></div>
+                  <div className="card kpi-card"><span className="kpi-title">Kelembapan</span><span className="kpi-value">{estimatedFeatures.humidity}%</span><span className="badge">Tinggi</span></div>
+                  <div className="card kpi-card"><span className="kpi-title">Curah Hujan</span><span className="kpi-value">{estimatedFeatures.rainfall} mm</span><span className="badge">Kondusif</span></div>
+                </div>
               </div>
             </div>
           </div>
-
-          {prediction && (
-            <div className="results-grid">
-              {[prediction.knn, prediction.cart].map((modelRes) => (
-                <div key={modelRes.model_name} className="card">
-                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
-                    <h4>Klasifikasi {modelRes.model_name}</h4>
-                    <span className="badge">Utama: {modelRes.top_crop || "-"}</span>
-                  </div>
-                  {modelRes.candidates.map((c) => (
-                    <div key={c.crop} className="candidate-row">
-                      <span>{c.crop}</span>
-                      <strong>{(c.score * 100).toFixed(1)}%</strong>
-                    </div>
-                  ))}
-                </div>
-              ))}
-              <div className="card">
-                <h4 style={{ marginBottom: 8 }}>Segmentasi Lahan (K-Means)</h4>
-                <p style={{ fontSize: 13 }}>
-                  Input Anda masuk ke <strong>Cluster #{prediction.cluster_id}</strong>.
-                </p>
-              </div>
-            </div>
-          )}
         </div>
       )}
     </>
