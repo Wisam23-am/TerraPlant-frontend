@@ -9,12 +9,22 @@ export class FeatureEstimator {
     const tempOpt = this.climateQuestions[0].options.find((o) => o.label === answers.temp);
     const humOpt = this.climateQuestions[1].options.find((o) => o.label === answers.hum);
     const rainOpt = this.climateQuestions[2].options.find((o) => o.label === answers.rain);
+    const waterBoostMap = {
+      "Tadah Hujan": 0,
+      "Irigasi Teratur": 25,
+      "Pompa/Sumur": 15,
+      "Sering Genang": 40,
+      "Tidak Yakin": 0,
+    };
+    const rainfallVal = Math.max(0, (rainOpt?.val ?? 150) + (waterBoostMap[answers.water] ?? 0));
 
     const soilOpt = this.phQuestions.soilType.find((o) => o.label === answers.soilType);
+    const weedOpt = this.phQuestions.weed.find((o) => o.label === answers.weed);
     const limeOpt = this.phQuestions.lime.find((o) => o.label === answers.lime);
+    const basePh = ((soilOpt?.val ?? 6.5) + (weedOpt?.val ?? 6.5)) / 2;
     const phVal = Math.min(
       14,
-      Math.max(0, Number(((soilOpt?.val ?? 6.5) + (limeOpt?.val ?? 0)).toFixed(1)))
+      Math.max(0, Number((basePh + (limeOpt?.val ?? 0)).toFixed(1)))
     );
 
     const leafOpt = this.npkQuestions.leafColor.find((o) => o.label === answers.leafColor);
@@ -32,7 +42,7 @@ export class FeatureEstimator {
       ph: phVal,
       temperature: tempOpt?.val ?? 24,
       humidity: humOpt?.val ?? 85,
-      rainfall: rainOpt?.val ?? 170,
+      rainfall: rainfallVal,
     };
   }
 }
