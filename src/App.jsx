@@ -4,7 +4,6 @@ import {
   BarChart3,
   BookOpen,
   Database,
-  Download,
   FlaskConical,
   LayoutDashboard,
   Leaf,
@@ -126,10 +125,6 @@ export default function App() {
           <button className="btn btn-primary" onClick={handleRunPrediction} disabled={loading}>
             <FlaskConical size={14} />
             {loading ? "Memproses..." : "Jalankan Prediksi"}
-          </button>
-          <button className="btn btn-outline" onClick={handleLoadSample}>
-            <Download size={14} />
-            Data Contoh
           </button>
           <div className="search-box">
             <Search size={14} color="#64748b" />

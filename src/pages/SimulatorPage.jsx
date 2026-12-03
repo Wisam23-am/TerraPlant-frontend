@@ -7,7 +7,6 @@ import {
   Cpu,
   Leaf,
   Mountain,
-  Printer,
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
@@ -371,10 +370,6 @@ export default function SimulatorPage({
               </p>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button className="btn btn-outline" onClick={() => window.print()}>
-                <Printer size={14} />
-                Cetak Laporan
-              </button>
               <button className="btn btn-outline" onClick={onReset}>
                 <RotateCcw size={14} />
                 Ulangi Kuesioner
