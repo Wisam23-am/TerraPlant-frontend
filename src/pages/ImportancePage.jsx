@@ -23,19 +23,15 @@ export default function ImportancePage({ estimatedFeatures, metrics, prediction 
   const ds = metrics?.dataset_summary;
   const backendImportances = metrics?.feature_importances;
   const topCrop = prediction?.knn?.top_crop;
+  const isConnected = Boolean(metrics && backendImportances);
 
-  const baseImportances = backendImportances || [
-    { feature: "rainfall", importance: 0.354 },
-    { feature: "humidity", importance: 0.22 },
-    { feature: "K", importance: 0.18 },
-    { feature: "P", importance: 0.14 },
-    { feature: "N", importance: 0.11 },
-    { feature: "ph", importance: 0.05 },
-    { feature: "temperature", importance: 0.04 },
-  ];
+  const baseImportances = isConnected
+    ? backendImportances
+    : AXES.map((a) => ({ feature: a.key, importance: 0 })).concat({ feature: "temperature", importance: 0 });
 
   // Hitung kontribusi dinamis berdasarkan input Simulator saat ini
   const weighted = baseImportances.map((item) => {
+    if (!isConnected) return { name: item.feature, raw: 0 };
     const val = estimatedFeatures?.[item.feature];
     const stats = ds?.[item.feature];
     let factor = 1;
@@ -49,7 +45,7 @@ export default function ImportancePage({ estimatedFeatures, metrics, prediction 
   const rankings = weighted
     .map((w) => ({
       name: w.name,
-      pct: Math.round((w.raw / totalRaw) * 1000) / 10,
+      pct: isConnected ? Math.round((w.raw / totalRaw) * 1000) / 10 : 0,
     }))
     .sort((a, b) => b.pct - a.pct);
 
@@ -57,8 +53,12 @@ export default function ImportancePage({ estimatedFeatures, metrics, prediction 
   const cy = 130;
   const radius = 92;
 
-  const inputRatios = AXES.map((a) => (estimatedFeatures?.[a.key] ?? a.fallbackMean) / a.max);
-  const standardRatios = AXES.map((a) => (ds?.[a.key]?.mean ?? a.fallbackMean) / a.max);
+  const inputRatios = isConnected
+    ? AXES.map((a) => (estimatedFeatures?.[a.key] ?? a.fallbackMean) / a.max)
+    : AXES.map(() => 0);
+  const standardRatios = isConnected
+    ? AXES.map((a) => (ds?.[a.key]?.mean ?? a.fallbackMean) / a.max)
+    : AXES.map(() => 0);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>

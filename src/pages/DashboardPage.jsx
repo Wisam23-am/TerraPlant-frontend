@@ -6,23 +6,23 @@ export default function DashboardPage({ metrics, backendOnline }) {
   const kpis = [
     {
       title: "Nitrogen (N)",
-      val: ds?.N ? `${ds.N.mean} mg/kg` : "50.55 mg/kg",
-      sub: "Distribusi Normal",
-      pct: 55,
+      val: ds?.N ? `${ds.N.mean} mg/kg` : "—",
+      sub: ds?.N ? `Skala: ${ds.N.min}-${ds.N.max}mg/kg` : "Menunggu backend",
+      pct: ds?.N ? 55 : 0,
       color: "#15803d",
     },
     {
       title: "Fosfor (P)",
-      val: ds?.P ? `${ds.P.mean} mg/kg` : "53.36 mg/kg",
-      sub: ds?.P ? `Skala: ${ds.P.min}-${ds.P.max}mg/kg` : "Skala: 5-145mg/kg",
-      pct: 48,
+      val: ds?.P ? `${ds.P.mean} mg/kg` : "—",
+      sub: ds?.P ? `Skala: ${ds.P.min}-${ds.P.max}mg/kg` : "Menunggu backend",
+      pct: ds?.P ? 48 : 0,
       color: "#15803d",
     },
     {
       title: "Kalium (K)",
-      val: ds?.K ? `${ds.K.mean} mg/kg` : "48.15 mg/kg",
-      sub: ds?.K ? `Skala: ${ds.K.min}-${ds.K.max}mg/kg` : "Skala: 5-205mg/kg",
-      pct: 42,
+      val: ds?.K ? `${ds.K.mean} mg/kg` : "—",
+      sub: ds?.K ? `Skala: ${ds.K.min}-${ds.K.max}mg/kg` : "Menunggu backend",
+      pct: ds?.K ? 42 : 0,
       color: "#15803d",
     },
     {
@@ -30,23 +30,23 @@ export default function DashboardPage({ metrics, backendOnline }) {
       val:
         ds?.temperature && ds?.humidity
           ? `${ds.temperature.mean}°C / ${ds.humidity.mean}%`
-          : "25.6°C / 71.4%",
-      sub: "Tropis Basah",
-      pct: 72,
+          : "—",
+      sub: ds?.temperature ? "Tropis Basah" : "Menunggu backend",
+      pct: ds?.temperature ? 72 : 0,
       color: "#c2410c",
     },
     {
       title: "pH Tanah",
-      val: ds?.ph ? `${ds.ph.mean} pH` : "6.47 pH",
-      sub: "Agak Asam - Netral",
-      pct: 64,
+      val: ds?.ph ? `${ds.ph.mean} pH` : "—",
+      sub: ds?.ph ? "Agak Asam - Netral" : "Menunggu backend",
+      pct: ds?.ph ? 64 : 0,
       color: "#15803d",
     },
     {
       title: "Curah Hujan",
-      val: ds?.rainfall ? `${ds.rainfall.mean} mm/bln` : "103.4 mm/bln",
-      sub: "Presipitasi Moderat",
-      pct: 52,
+      val: ds?.rainfall ? `${ds.rainfall.mean} mm/bln` : "—",
+      sub: ds?.rainfall ? "Presipitasi Moderat" : "Menunggu backend",
+      pct: ds?.rainfall ? 52 : 0,
       color: "#0f766e",
     },
   ];
@@ -55,12 +55,6 @@ export default function DashboardPage({ metrics, backendOnline }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 18, fontFamily: "'Poppins', 'Inter', sans-serif" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
         <div style={{ maxWidth: 720 }}>
-          <span
-            className="badge"
-            style={{ marginBottom: 10, padding: "4px 12px", fontSize: 12, fontFamily: "'Inter', sans-serif" }}
-          >
-            ● Proyek Mata Kuliah: Penerapan Machine Learning Pertanian Presisi
-          </span>
           <h1 style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.2, fontFamily: "'Plus Jakarta Sans', 'Poppins', sans-serif" }}>
             TerraPlant: Sistem Rekomendasi Tanaman Presisi
           </h1>
@@ -102,7 +96,7 @@ export default function DashboardPage({ metrics, backendOnline }) {
           </div>
           <div>
             <div style={{ fontSize: 11, color: "#64748b" }}>Dataset Benchmark</div>
-            <div style={{ fontSize: 15, fontWeight: 700 }}>{metrics?.n_samples ?? "2,200"} Rekaman Data</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>{metrics?.n_samples ? `${metrics.n_samples} Rekaman Data` : "—"}</div>
             <div style={{ fontSize: 11, color: "#64748b" }}>Indian Agriculture Crop Dataset</div>
           </div>
         </div>
@@ -125,7 +119,7 @@ export default function DashboardPage({ metrics, backendOnline }) {
           <div>
             <div style={{ fontSize: 11, color: "#64748b" }}>Model Akurasi Validasi</div>
             <div style={{ fontSize: 15, fontWeight: 700, color: "#00652c" }}>
-              Model Akurasi: {metrics?.knn?.accuracy ? `${(metrics.knn.accuracy * 100).toFixed(1)}%` : "98.0%"}
+              Model Akurasi: {metrics?.knn?.accuracy ? `${(metrics.knn.accuracy * 100).toFixed(1)}%` : "—"}
             </div>
             <div style={{ fontSize: 11, color: "#64748b" }}>K-NN &amp; CART (Split 80:20)</div>
           </div>
